@@ -578,13 +578,14 @@
       updateMetrics();
     };
 
-    render();
+render();
     setInterval(updateMetrics, 1000);
-  </script>
-  if ("serviceWorker" in navigator) {
+
+    if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js").catch(() => {});
       });
     }
+  </script>
 </body>
 </html>
