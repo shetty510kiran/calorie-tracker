@@ -1,122 +1,580 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calorie Status</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calorie & Protein Tracker</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b21;
+      --border: #272c36;
+      --text: #e6e9ef;
+      --muted: #8b94a6;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+    }
 
-<style>
-body {
-    font-family: Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    background-color: #f0f0f0;
-}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-.container {
-    text-align: center;
-    background-color: #fff;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 16px 48px;
+      line-height: 1.4;
+      display: flex;
+      justify-content: center;
+    }
 
-h1 {
-    margin-bottom: 20px;
-}
+    .app {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
-.counter {
-    font-size: 48px;
-    margin-bottom: 20px;
-}
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-#deficit-count {
-    font-size: 24px;
-}
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
 
-button {
-    margin: 5px;
-    padding: 10px 20px;
-    font-size: 16px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-}
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
 
-#reset-button {
-    background-color: #ff6347;
-    color: white;
-}
+    button:hover { background: #22262f; border-color: #3a4150; }
+    button.primary { background: var(--accent); color: #091017; border-color: var(--accent); font-weight: 600; }
+    button.primary:hover { opacity: 0.9; }
+    button.danger { color: var(--red); border-color: transparent; background: transparent; padding: 4px 8px; }
+    button.danger:hover { background: rgba(248, 113, 113, 0.12); }
 
-#exercise-button {
-    background-color: #4caf50;
-    color: white;
-}
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
 
-#eat-button {
-    background-color: #2196f3;
-    color: white;
-}
-</style>
+    .hero {
+      text-align: center;
+      padding: 22px 18px;
+    }
 
+    .hero-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .hero-value {
+      font-size: 2.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+
+    .protein-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .protein-header h2, .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .protein-stats {
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #232833;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .progress-fill.done { background: var(--green); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-box strong { color: var(--text); }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .quick-btn {
+      position: relative;
+      text-align: left;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: var(--bg);
+    }
+
+    .quick-btn .q-name { font-weight: 600; font-size: 0.88rem; padding-right: 16px; }
+    .quick-btn .q-meta { font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .quick-btn .q-del {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .quick-btn .q-del:hover { color: var(--red); background: rgba(248, 113, 113, 0.15); }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    input:focus { outline: none; border-color: var(--accent); }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .actions-row button { flex: 1; }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+
+    .log-info { display: flex; flex-direction: column; }
+    .log-time { font-size: 0.72rem; color: var(--muted); }
+    .log-right { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+    .tag-cal { color: var(--amber); font-weight: 600; }
+    .tag-pro { color: var(--accent); font-weight: 600; font-size: 0.8rem; }
+
+    .empty { font-size: 0.82rem; color: var(--muted); text-align: center; padding: 12px 0; }
+
+    .settings-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .settings-panel.open { display: block; }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .settings-grid label { font-size: 0.74rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Calorie Status</h1>
-        <div class="counter">
-            <p id="calorie-count">0</p>
-            <p id="deficit-count">0</p>
+  <div class="app">
+    <header>
+      <h1>Calorie & Protein Tracker</h1>
+      <button id="toggleSettingsBtn">Settings</button>
+    </header>
+
+    <!-- Live Calorie Deficit Hero -->
+    <section class="card hero">
+      <div class="hero-label">Net Deficit vs. Target</div>
+      <div class="hero-value" id="deficitValue">0.0</div>
+      <div class="hero-sub" id="deficitSub">Tracking continuously since midnight</div>
+
+      <div class="grid-2">
+        <div class="stat-box"><span>Burned so far</span><strong id="burnedSoFar">0</strong></div>
+        <div class="stat-box"><span>Eaten today</span><strong id="eatenToday">0</strong></div>
+      </div>
+
+      <div class="settings-panel" id="settingsPanel">
+        <div class="settings-grid">
+          <label>Daily Burn (kcal)
+            <input type="number" id="cfgBurn" min="500" step="50" />
+          </label>
+          <label>Deficit Goal (kcal)
+            <input type="number" id="cfgDeficit" step="50" />
+          </label>
+          <label>Protein Goal (g)
+            <input type="number" id="cfgProtein" min="20" step="5" />
+          </label>
         </div>
-        <button id="reset-button">Reset</button>
-        <button id="exercise-button">-100 kcal</button>
-        <button id="eat-button">+100 kcal</button>
-    </div>
+        <button class="primary" id="saveSettingsBtn" style="width:100%;">Save Targets</button>
+      </div>
+    </section>
 
-<script type="text/javascript">
+    <!-- Daily Protein Counter -->
+    <section class="card">
+      <div class="protein-header">
+        <h2>Daily Protein</h2>
+        <div class="protein-stats"><span id="proteinCurrent">0</span> / <span id="proteinGoal">150</span> g</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="proteinBar"></div>
+      </div>
+      <div class="hero-sub" id="proteinRemaining" style="margin-top:8px;">150 g remaining</div>
+    </section>
 
-// user configuration ------
-// these will count our calories burned at rest
-let calorieCount = 0;
-const hourlyCalorieBurn = 1800 / 24.0; // burned per hour
-// goal is to lose 500 kcal/day (i.e. ~1 lb/week)
-let desiredDeficitCount = 0;
-const hourlyCalorieTargetDeficit = 700 / 24.0;
-// --------------------------
+    <!-- Custom Quick-Add Buttons -->
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="section-title">Quick Add</span>
+        <span style="font-size:0.75rem; color:var(--muted);">Tap to log • × to remove</span>
+      </div>
+      <div class="quick-grid" id="quickGrid"></div>
+    </section>
 
-let lastUpdateTime = Date.now();
+    <!-- Manual Entry / Create Preset -->
+    <section class="card">
+      <span class="section-title">Log Entry or Save Preset</span>
+      <div class="form-row">
+        <input type="text" id="entryName" placeholder="Food / Exercise" />
+        <input type="number" id="entryCal" placeholder="kcal (or -burn)" />
+        <input type="number" id="entryPro" placeholder="Protein (g)" />
+      </div>
+      <div class="actions-row">
+        <button class="primary" id="logEntryBtn">Log Now</button>
+        <button id="savePresetBtn">Save as Quick-Add</button>
+      </div>
+    </section>
 
-function updateCalorieCount() {
-    const currentTime = Date.now();
-    const elapsedHours = (currentTime - lastUpdateTime) / (1000 * 60 * 60);
-    calorieCount -= elapsedHours * hourlyCalorieBurn;
-    desiredDeficitCount -= elapsedHours * hourlyCalorieTargetDeficit;
-    lastUpdateTime = currentTime;
-    document.getElementById('calorie-count').innerText = calorieCount.toFixed(2);
-    document.getElementById('deficit-count').innerText = "GOAL: " + desiredDeficitCount.toFixed(2);
-    let color = calorieCount < desiredDeficitCount ? 'green' : 'red'; // green if met, red otherwise
-    document.getElementById('deficit-count').style.color = color;
-}
+    <!-- Today's Log -->
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="section-title">Today's Log</span>
+        <button class="danger" id="clearDayBtn">Clear Today</button>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </section>
+  </div>
 
-document.getElementById('reset-button').addEventListener('click', () => {
-    calorieCount = 0;
-    desiredDeficitCount = 0; // reset the goal counter as well
-    lastUpdateTime = Date.now();
-});
+  <script>
+    const KEYS = {
+      config: "cp_tracker_config_v1",
+      presets: "cp_tracker_presets_v1",
+      entries: "cp_tracker_entries_v1"
+    };
 
-document.getElementById('exercise-button').addEventListener('click', () => {
-    updateCalorieCount();
-    calorieCount -= 100;
-});
+    const DEFAULT_CONFIG = {
+      dailyBurn: 2200,
+      dailyDeficit: 500,
+      proteinGoal: 150
+    };
 
-document.getElementById('eat-button').addEventListener('click', () => {
-    updateCalorieCount();
-    calorieCount += 100;
-});
+    const DEFAULT_PRESETS = [
+      { id: "p1", name: "Whey Scoop", cal: 140, pro: 27 },
+      { id: "p2", name: "Boiled Eggs (2)", cal: 155, pro: 13 },
+      { id: "p3", name: "Chicken Bowl", cal: 450, pro: 40 },
+      { id: "p4", name: "Run / Cardio", cal: -300, pro: 0 }
+    ];
 
-setInterval(updateCalorieCount, 500); // update counter every 500ms
-</script>
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
 
+    function save(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    let config = load(KEYS.config, DEFAULT_CONFIG);
+    let presets = load(KEYS.presets, DEFAULT_PRESETS);
+    let entries = load(KEYS.entries, []);
+
+    function todayString() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function getTodayEntries() {
+      const today = todayString();
+      return entries.filter(e => e.date === today);
+    }
+
+    function addEntry(name, cal, pro) {
+      const now = new Date();
+      entries.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        date: todayString(),
+        time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        name: name.trim() || "Quick Entry",
+        cal: Number(cal) || 0,
+        pro: Number(pro) || 0
+      });
+      save(KEYS.entries, entries);
+      render();
+    }
+
+    function deleteEntry(id) {
+      entries = entries.filter(e => e.id !== id);
+      save(KEYS.entries, entries);
+      render();
+    }
+
+    function deletePreset(id, event) {
+      event.stopPropagation();
+      presets = presets.filter(p => p.id !== id);
+      save(KEYS.presets, presets);
+      renderPresets();
+    }
+
+    function renderPresets() {
+      const grid = document.getElementById("quickGrid");
+      grid.innerHTML = "";
+      if (!presets.length) {
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">No quick-add buttons saved yet.</div>`;
+        return;
+      }
+      presets.forEach(p => {
+        const btn = document.createElement("button");
+        btn.className = "quick-btn";
+        btn.onclick = () => addEntry(p.name, p.cal, p.pro);
+
+        const calLabel = p.cal >= 0 ? `+${p.cal} kcal` : `${p.cal} kcal`;
+        const proLabel = p.pro > 0 ? ` • ${p.pro}g P` : "";
+
+        btn.innerHTML = `
+          <span class="q-del" title="Remove preset">×</span>
+          <span class="q-name">${escapeHtml(p.name)}</span>
+          <span class="q-meta">${calLabel}${proLabel}</span>
+        `;
+        btn.querySelector(".q-del").onclick = (e) => deletePreset(p.id, e);
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderLog() {
+      const list = document.getElementById("logList");
+      const todayItems = getTodayEntries();
+      list.innerHTML = "";
+      if (!todayItems.length) {
+        list.innerHTML = `<div class="empty">Nothing logged today yet.</div>`;
+        return;
+      }
+      todayItems.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "log-item";
+        const calText = item.cal >= 0 ? `+${item.cal}` : `${item.cal}`;
+        const proText = item.pro > 0 ? `<span class="tag-pro">${item.pro}g P</span>` : "";
+        row.innerHTML = `
+          <div class="log-info">
+            <span>${escapeHtml(item.name)}</span>
+            <span class="log-time">${item.time}</span>
+          </div>
+          <div class="log-right">
+            ${proText}
+            <span class="tag-cal">${calText} kcal</span>
+            <button class="danger" title="Delete entry">×</button>
+          </div>
+        `;
+        row.querySelector("button").onclick = () => deleteEntry(item.id);
+        list.appendChild(row);
+      });
+    }
+
+    function updateMetrics() {
+      const now = new Date();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const hoursElapsed = (now - startOfDay) / 3600000;
+
+      const burnedSoFar = (config.dailyBurn / 24) * hoursElapsed;
+      const targetDeficitSoFar = (config.dailyDeficit / 24) * hoursElapsed;
+
+      const todayItems = getTodayEntries();
+      const netEaten = todayItems.reduce((sum, e) => sum + e.cal, 0);
+      const totalPro = todayItems.reduce((sum, e) => sum + e.pro, 0);
+
+      // Positive = ahead of target deficit (good); Negative = behind target
+      const currentDeficit = burnedSoFar - netEaten;
+      const vsTarget = currentDeficit - targetDeficitSoFar;
+
+      const deficitEl = document.getElementById("deficitValue");
+      deficitEl.textContent = (vsTarget >= 0 ? "+" : "") + vsTarget.toFixed(1);
+      deficitEl.className = "hero-value " + (vsTarget >= 0 ? "positive" : "negative");
+
+      document.getElementById("deficitSub").textContent =
+        vsTarget >= 0
+          ? `${vsTarget.toFixed(0)} kcal ahead of your daily deficit pace`
+          : `${Math.abs(vsTarget).toFixed(0)} kcal behind your daily deficit pace`;
+
+      document.getElementById("burnedSoFar").textContent = Math.round(burnedSoFar);
+      document.getElementById("eatenToday").textContent = Math.round(netEaten);
+
+      // Protein progress
+      const pct = Math.min(100, (totalPro / Math.max(1, config.proteinGoal)) * 100);
+      document.getElementById("proteinCurrent").textContent = Math.round(totalPro);
+      document.getElementById("proteinGoal").textContent = config.proteinGoal;
+
+      const bar = document.getElementById("proteinBar");
+      bar.style.width = `${pct}%`;
+      bar.className = "progress-fill" + (totalPro >= config.proteinGoal ? " done" : "");
+
+      const rem = config.proteinGoal - totalPro;
+      document.getElementById("proteinRemaining").textContent =
+        rem > 0 ? `${Math.round(rem)} g remaining` : `Goal hit! (+${Math.round(Math.abs(rem))} g over)`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function render() {
+      renderPresets();
+      renderLog();
+      updateMetrics();
+    }
+
+    // Event bindings
+    document.getElementById("logEntryBtn").onclick = () => {
+      const name = document.getElementById("entryName").value;
+      const cal = document.getElementById("entryCal").value;
+      const pro = document.getElementById("entryPro").value;
+      if (!name && !cal && !pro) return;
+      addEntry(name, cal, pro);
+      document.getElementById("entryName").value = "";
+      document.getElementById("entryCal").value = "";
+      document.getElementById("entryPro").value = "";
+    };
+
+    document.getElementById("savePresetBtn").onclick = () => {
+      const name = document.getElementById("entryName").value.trim();
+      const cal = Number(document.getElementById("entryCal").value) || 0;
+      const pro = Number(document.getElementById("entryPro").value) || 0;
+      if (!name) return;
+      presets.push({ id: "p" + Date.now(), name, cal, pro });
+      save(KEYS.presets, presets);
+      document.getElementById("entryName").value = "";
+      document.getElementById("entryCal").value = "";
+      document.getElementById("entryPro").value = "";
+      renderPresets();
+    };
+
+    document.getElementById("clearDayBtn").onclick = () => {
+      const today = todayString();
+      entries = entries.filter(e => e.date !== today);
+      save(KEYS.entries, entries);
+      render();
+    };
+
+    document.getElementById("toggleSettingsBtn").onclick = () => {
+      const panel = document.getElementById("settingsPanel");
+      panel.classList.toggle("open");
+      if (panel.classList.contains("open")) {
+        document.getElementById("cfgBurn").value = config.dailyBurn;
+        document.getElementById("cfgDeficit").value = config.dailyDeficit;
+        document.getElementById("cfgProtein").value = config.proteinGoal;
+      }
+    };
+
+    document.getElementById("saveSettingsBtn").onclick = () => {
+      config = {
+        dailyBurn: Number(document.getElementById("cfgBurn").value) || DEFAULT_CONFIG.dailyBurn,
+        dailyDeficit: Number(document.getElementById("cfgDeficit").value) || DEFAULT_CONFIG.dailyDeficit,
+        proteinGoal: Number(document.getElementById("cfgProtein").value) || DEFAULT_CONFIG.proteinGoal
+      };
+      save(KEYS.config, config);
+      document.getElementById("settingsPanel").classList.remove("open");
+      updateMetrics();
+    };
+
+    render();
+    setInterval(updateMetrics, 1000);
+  </script>
 </body>
 </html>
