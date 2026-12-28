@@ -9,11 +9,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calorie & Protein Tracker</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0f1115" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <style>
     :root {
       --bg: #0f1115;
@@ -481,18 +476,15 @@
       const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const hoursElapsed = (now - startOfDay) / 3600000;
 
-      const baseBurned = (config.dailyBurn / 24) * hoursElapsed;
+      const burnedSoFar = (config.dailyBurn / 24) * hoursElapsed;
       const targetDeficitSoFar = (config.dailyDeficit / 24) * hoursElapsed;
 
       const todayItems = getTodayEntries();
-      // Positive calories = food eaten; negative calories = exercise burned
-      const eatenCalories = todayItems.reduce((sum, e) => sum + (e.cal > 0 ? e.cal : 0), 0);
-      const exerciseBurned = todayItems.reduce((sum, e) => sum + (e.cal < 0 ? Math.abs(e.cal) : 0), 0);
+      const netEaten = todayItems.reduce((sum, e) => sum + e.cal, 0);
       const totalPro = todayItems.reduce((sum, e) => sum + e.pro, 0);
 
-      const burnedSoFar = baseBurned + exerciseBurned;
       // Positive = ahead of target deficit (good); Negative = behind target
-      const currentDeficit = burnedSoFar - eatenCalories;
+      const currentDeficit = burnedSoFar - netEaten;
       const vsTarget = currentDeficit - targetDeficitSoFar;
 
       const deficitEl = document.getElementById("deficitValue");
@@ -505,7 +497,7 @@
           : `${Math.abs(vsTarget).toFixed(0)} kcal behind your daily deficit pace`;
 
       document.getElementById("burnedSoFar").textContent = Math.round(burnedSoFar);
-      document.getElementById("eatenToday").textContent = Math.round(eatenCalories);
+      document.getElementById("eatenToday").textContent = Math.round(netEaten);
 
       // Protein progress
       const pct = Math.min(100, (totalPro / Math.max(1, config.proteinGoal)) * 100);
@@ -523,7 +515,7 @@
 
     function escapeHtml(str) {
       return str.replace(/[&<>"']/g, m => ({
-        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
 
@@ -585,12 +577,6 @@
       document.getElementById("settingsPanel").classList.remove("open");
       updateMetrics();
     };
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-      });
-    }
 
     render();
     setInterval(updateMetrics, 1000);
