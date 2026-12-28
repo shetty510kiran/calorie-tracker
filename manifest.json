@@ -1,6 +1,6 @@
 {
   "id": "./index.html",
-  "name": "Calorie &amp; Protein Tracker",
+  "name": "Calorie & Protein Tracker",
   "short_name": "CaloriePro",
   "description": "Real-time daily calorie deficit and protein tracker with custom quick-add buttons.",
   "start_url": "./index.html",
